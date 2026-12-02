@@ -1,6 +1,10 @@
+export type UserRole = "Customer" | "Admin";
+
 export interface AuthResponseModel {
-    name: string;
-    email: string;
+    id: number;
     googleId: string;
-    token: string;
+    email: string;
+    name: string;
+    pictureUrl: string | null;
+    role: UserRole;
 }

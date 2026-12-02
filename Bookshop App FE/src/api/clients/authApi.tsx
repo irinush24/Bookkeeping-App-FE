@@ -1,19 +1,15 @@
+import { http } from "../base/http";
 import type { AuthResponseModel } from "../models/AuthResponseModel";
 
 export const authApi = {
-    verifyGoogleToken: async (googleToken: string): Promise<AuthResponseModel> => {
-        const response = await fetch("https://localhost:7105/api/auth/verify", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ token: googleToken }),
-        });
+    // Verifies the Google token; the backend saves the user and sets the sign-in cookie
+    verifyGoogleToken: (googleToken: string): Promise<AuthResponseModel> =>
+        http.post<AuthResponseModel>("/auth/verify", { token: googleToken }),
 
-        if (!response.ok) {
-            throw new Error(`Backend verification failed: ${response.status} - ${response.text()}`);
-        }
+    // Returns the signed-in user, or fails with 401 when there is no valid cookie
+    me: (): Promise<AuthResponseModel> =>
+        http.get<AuthResponseModel>("/auth/me"),
 
-        return response.json();
-    }
+    logout: (): Promise<void> =>
+        http.post<void>("/auth/logout", {}),
 }
