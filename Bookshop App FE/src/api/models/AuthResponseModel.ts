@@ -1,6 +1,10 @@
-import type { User } from "../../context/AuthContext.tsx"
+export type UserRole = "Customer" | "Admin";
 
 export interface AuthResponseModel {
-    user: User;
-    token: string;
+    id: number;
+    googleId: string;
+    email: string;
+    name: string;
+    pictureUrl: string | null;
+    role: UserRole;
 }

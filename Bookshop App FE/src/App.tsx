@@ -7,7 +7,7 @@ import {
 	UnauthenticatedTemplate,
 } from "./components/common/Templates";
 import Home from "./components/home";
-import Navbar from "./components/common/Navbar.tsx";
+import Navbar from "./components/navbar";
 
 export default function App() {
 	const { login } = useAuth();
@@ -23,6 +23,7 @@ export default function App() {
 
 			// Verify the token with .NET backend
 			const userData = await authApi.verifyGoogleToken(googleToken);
+
 			// Update the React Context state to switch the templates
 			login(userData);
 		} catch (error) {
@@ -33,7 +34,15 @@ export default function App() {
 	return (
 		<>
 			<UnauthenticatedTemplate>
-				<Box sx ={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+				<Box
+					sx={{
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						justifyContent: "center",
+						height: "100vh",
+					}}
+				>
 					<Typography variant="h4" gutterBottom>
 						Welcome to the Bookshop App!
 					</Typography>
@@ -48,7 +57,7 @@ export default function App() {
 			</UnauthenticatedTemplate>
 
 			<AuthenticatedTemplate>
-				<Navbar/>
+				<Navbar />
 				<Home />
 			</AuthenticatedTemplate>
 		</>

@@ -1,18 +1,15 @@
 import React, { createContext } from 'react';
+import type { AuthResponseModel } from '../api/models/AuthResponseModel';
 
-export interface User {
-    email?: string;
-    name?: string;
-    picture?: string;
-    googleId?: string;
-    token: string;
-}
+export type User = AuthResponseModel;
 
 interface AuthContextType {
     user: User | null;
     isAuthenticated: boolean;
+    // True while checking for an existing session on app start
+    isLoading: boolean;
     login: (userData: User) => void;
-    logout: () => void;
+    logout: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
