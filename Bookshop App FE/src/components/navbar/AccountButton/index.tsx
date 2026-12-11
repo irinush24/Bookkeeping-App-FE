@@ -24,7 +24,7 @@ export default function AccountButton() {
 				variant="text"
 				startIcon={<PersonIcon />}
 				onClick={handleClick}
-				sx={{ color: "primary.contrastText" }}
+				sx={{ color: "text.primary" }}
 			>
 				Account
 			</Button>
