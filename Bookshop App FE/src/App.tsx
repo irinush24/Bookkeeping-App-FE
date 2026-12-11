@@ -7,6 +7,7 @@ import {
 	UnauthenticatedTemplate,
 } from "./components/common/Templates";
 import Home from "./components/home";
+import Navbar from "./components/common/Navbar.tsx";
 
 export default function App() {
 	const { login } = useAuth();
@@ -22,7 +23,6 @@ export default function App() {
 
 			// Verify the token with .NET backend
 			const userData = await authApi.verifyGoogleToken(googleToken);
-
 			// Update the React Context state to switch the templates
 			login(userData);
 		} catch (error) {
@@ -48,6 +48,7 @@ export default function App() {
 			</UnauthenticatedTemplate>
 
 			<AuthenticatedTemplate>
+				<Navbar/>
 				<Home />
 			</AuthenticatedTemplate>
 		</>

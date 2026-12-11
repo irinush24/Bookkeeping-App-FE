@@ -2,8 +2,12 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "https://localhost:7105/api", // Replace with your backend API URL
+  // Send the bookshop.auth cookie cross-site
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
+    // Required by the backend's CSRF check on non-GET requests
+    "X-Requested-With": "XMLHttpRequest",
   },
 });
 

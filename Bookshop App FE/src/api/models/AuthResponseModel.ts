@@ -1,6 +1,6 @@
+import type { User } from "../../context/AuthContext.tsx"
+
 export interface AuthResponseModel {
-    name: string;
-    email: string;
-    googleId: string;
+    user: User;
     token: string;
 }

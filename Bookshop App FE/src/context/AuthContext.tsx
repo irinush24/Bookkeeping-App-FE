@@ -3,6 +3,8 @@ import React, { createContext } from 'react';
 export interface User {
     email?: string;
     name?: string;
+    picture?: string;
+    googleId?: string;
     token: string;
 }
 
