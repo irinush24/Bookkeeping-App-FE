@@ -3,13 +3,16 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useState } from "react";
 import type { BookModel } from "../../api/models/BookModel";
+import type { RequestBook } from "../../hooks/useBookRequest";
 import BookCover from "../books/BookCover";
+import BookActions from "../books/BookActions";
 
 interface Props {
 	books: BookModel[];
+	onRequest: RequestBook;
 }
 
-export default function HeroCarousel({ books }: Props) {
+export default function HeroCarousel({ books, onRequest }: Props) {
 	const [index, setIndex] = useState(0);
 	if (books.length === 0) return null;
 
@@ -39,6 +42,7 @@ export default function HeroCarousel({ books }: Props) {
 								{book.description}
 							</Typography>
 						)}
+						<BookActions book={book} onRequest={onRequest} />
 						<Stack direction="row" spacing={1} sx={{ mt: 5 }}>
 							{books.map((b, i) => (
 								<Box
