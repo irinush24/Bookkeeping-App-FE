@@ -1,5 +1,4 @@
 import { AppBar, Box, Toolbar } from "@mui/material";
-import { appTheme } from "../../theme/appTheme";
 import AccountButton from "./AccountButton";
 
 export default function Navbar() {
