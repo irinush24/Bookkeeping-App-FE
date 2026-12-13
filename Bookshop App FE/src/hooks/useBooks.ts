@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { booksApi } from "../api/clients/booksApi";
 import type { BookModel } from "../api/models/BookModel";
+import { booksApi, type BookSort } from "../api/clients/booksApi";
 
-export function useBooks(search = "") {
+export function useBooks(search = "", sort?: BookSort) {
 	const [books, setBooks] = useState<BookModel[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -10,14 +10,14 @@ export function useBooks(search = "") {
 	useEffect(() => {
 		let live = true;
 		booksApi
-			.getAll(search)
+			.getAll(search, sort)
 			.then((result) => live && (setBooks(result), setError(null)))
 			.catch((e: Error) => live && setError(e.message))
 			.finally(() => live && setLoading(false));
 		return () => {
 			live = false;
 		};
-	}, [search]);
+	}, [search, sort]);
 
 	return { books, loading, error };
 }
