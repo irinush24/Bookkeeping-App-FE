@@ -3,7 +3,7 @@ import Logo from "./Logo";
 
 export default function Footer() {
 	return (
-		<Box component="footer" sx={{ bgcolor: "background.paper", py: 6 }}>
+		<Box component="footer" sx={{ bgcolor: "background.paper", py: 6, mt: "auto" }}>
 			<Container maxWidth="lg">
 				<Logo />
 				<Divider sx={{ my: 3 }} />

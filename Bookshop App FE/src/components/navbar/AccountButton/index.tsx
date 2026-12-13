@@ -1,4 +1,4 @@
-import { Button, Menu, MenuItem } from "@mui/material";
+import { Button, Divider, Menu, MenuItem, Typography } from "@mui/material";
 import { useState } from "react";
 import PersonIcon from "@mui/icons-material/Person";
 import { useAuth } from "../../../context/AuthContext";
@@ -15,7 +15,8 @@ export default function AccountButton() {
 		setAnchorEl(null);
 	};
 
-	const { logout } = useAuth();
+	const { user, logout } = useAuth();
+	const username = user?.email.split("@")[0];
 
 	return (
 		<>
@@ -28,7 +29,25 @@ export default function AccountButton() {
 			>
 				Account
 			</Button>
-			<Menu anchorEl={anchorEl} open={isOpen} onClose={handleClose}>
+			<Menu
+				anchorEl={anchorEl}
+				open={isOpen}
+				onClose={handleClose}
+				anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+				transformOrigin={{ vertical: "top", horizontal: "left" }}
+				// Same width as the Account button, so the menu lines up under it
+				slotProps={{ paper: { sx: { width: anchorEl?.offsetWidth } } }}
+			>
+				<Typography
+					component="li"
+					variant="body2"
+					color="text.secondary"
+					title={user?.email}
+					sx={{ px: 2, py: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+				>
+					{username}
+				</Typography>
+				<Divider />
 				<MenuItem onClick={logout} sx={{ color: "primary.main" }}>
 					Logout
 				</MenuItem>
