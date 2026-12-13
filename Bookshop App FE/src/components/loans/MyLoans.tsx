@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Alert, Chip, CircularProgress, Paper, Stack, Typography } from "@mui/material";
+import { Alert, Button, Chip, CircularProgress, Paper, Snackbar, Stack, Typography } from "@mui/material";
 import { loansApi } from "../../api/clients/loansApi";
 import { requestsApi } from "../../api/clients/requestsApi";
 import type { LoanModel } from "../../api/models/LoanModel";
@@ -43,6 +43,20 @@ export default function MyLoans() {
 	const [pending, setPending] = useState<RequestModel[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
+	const [returningId, setReturningId] = useState<number | null>(null);
+	const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+	const returnBook = (loan: LoanModel) => {
+		setReturningId(loan.id);
+		loansApi
+			.return(loan.id)
+			.then(() => {
+				setLoans((current) => current.filter((l) => l.id !== loan.id));
+				setFeedback({ ok: true, text: `"${loan.bookTitle}" returned.` });
+			})
+			.catch((e: Error) => setFeedback({ ok: false, text: e.message }))
+			.finally(() => setReturningId(null));
+	};
 
 	useEffect(() => {
 		let live = true;
@@ -89,7 +103,19 @@ export default function MyLoans() {
 													{loan.extendedAt && " (extended)"}
 												</>
 											}
-											chip={<Chip label={dueLabel(due, loan.isOverdue)} color={chipColor(loan, due)} />}
+											chip={
+												<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+													<Chip label={dueLabel(due, loan.isOverdue)} color={chipColor(loan, due)} />
+													<Button
+														variant="outlined"
+														size="small"
+														disabled={returningId === loan.id}
+														onClick={() => returnBook(loan)}
+													>
+														Return
+													</Button>
+												</Stack>
+											}
 										/>
 									);
 								})}
@@ -116,6 +142,11 @@ export default function MyLoans() {
 					</>
 				)}
 			</PageSection>
+			<Snackbar open={!!feedback} autoHideDuration={4000} onClose={() => setFeedback(null)}>
+				<Alert severity={feedback?.ok ? "success" : "error"} onClose={() => setFeedback(null)}>
+					{feedback?.text}
+				</Alert>
+			</Snackbar>
 		</main>
 	);
 }
