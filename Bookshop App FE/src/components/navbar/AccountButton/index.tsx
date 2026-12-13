@@ -2,7 +2,6 @@ import { Button, Menu, MenuItem } from "@mui/material";
 import { useState } from "react";
 import PersonIcon from "@mui/icons-material/Person";
 import { useAuth } from "../../../context/AuthContext";
-import { appTheme } from "../../../theme/appTheme";
 
 export default function AccountButton() {
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
