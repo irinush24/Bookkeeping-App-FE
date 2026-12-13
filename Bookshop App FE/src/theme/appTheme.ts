@@ -12,8 +12,8 @@ export const appTheme = createTheme({
 			contrastText: "#ffffff",
 		},
 		background: {
-			default: "#FFFFFF",
-			paper: "#F3F2EC",
+			default: "#F3F2EC",
+			paper: "#EAE8E1",
 		},
 		text: {
 			primary: "#222222",

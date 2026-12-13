@@ -8,6 +8,7 @@ import {
 } from "./components/common/Templates";
 import Home from "./components/home";
 import Navbar from "./components/navbar";
+import Footer from "./components/layout/Footer";
 
 export default function App() {
 	const { login } = useAuth();
@@ -59,6 +60,7 @@ export default function App() {
 			<AuthenticatedTemplate>
 				<Navbar />
 				<Home />
+				<Footer />
 			</AuthenticatedTemplate>
 		</>
 	);
