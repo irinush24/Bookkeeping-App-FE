@@ -6,7 +6,7 @@ import {
 	AuthenticatedTemplate,
 	UnauthenticatedTemplate,
 } from "./components/common/Templates";
-import Home from "./components/home";
+import AnimatedRoutes from "./components/layout/AnimatedRoutes";
 import Navbar from "./components/navbar";
 import Footer from "./components/layout/Footer";
 
@@ -58,9 +58,12 @@ export default function App() {
 			</UnauthenticatedTemplate>
 
 			<AuthenticatedTemplate>
-				<Navbar />
-				<Home />
-				<Footer />
+				{/* Full-height column so the footer stays at the bottom on short pages */}
+				<Box sx={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+					<Navbar />
+					<AnimatedRoutes />
+					<Footer />
+				</Box>
 			</AuthenticatedTemplate>
 		</>
 	);

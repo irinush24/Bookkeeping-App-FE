@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import { BrowserRouter } from "react-router";
 import { AuthProvider } from "./context/AuthProvider.tsx";
 import App from "./App.tsx";
 import { appTheme } from "./theme/appTheme.ts";
@@ -12,7 +13,9 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
 			<AuthProvider>
 				<ThemeProvider theme={appTheme}>
 					<CssBaseline />
-					<App />
+					<BrowserRouter>
+						<App />
+					</BrowserRouter>
 				</ThemeProvider>
 			</AuthProvider>
 		</GoogleOAuthProvider>
