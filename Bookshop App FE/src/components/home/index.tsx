@@ -12,18 +12,17 @@ import AllBooks from "./AllBooks";
 const DAY_INDEX = Math.floor(Date.now() / 86_400_000);
 
 export default function Home() {
-	const { books, loading, error } = useBooks();
+	const { books, loading, error } = useBooks("", "newest"); // the BE sorts newest-first
 	const { requestBook, snackbar } = useBookRequest();
 
-	const newest = [...books].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 	const bookOfTheDay = books.length ? books[DAY_INDEX % books.length] : null;
 
 	return (
 		<main>
-			<HeroCarousel books={newest.slice(0, 3)} onRequest={requestBook} />
+			<HeroCarousel books={books.slice(0, 3)} onRequest={requestBook} />
 			<PageSection id="featured" tinted>
 				<SectionHeader eyebrow="Some quality items" title="New Arrivals" />
-				<BookGrid books={newest.slice(0, 4)} loading={loading} error={error} onRequest={requestBook} />
+				<BookGrid books={books.slice(0, 4)} loading={loading} error={error} onRequest={requestBook} />
 			</PageSection>
 			{bookOfTheDay && <BookSpotlight title="Book Of The Day" book={bookOfTheDay} onRequest={requestBook} />}
 			<AllBooks onRequest={requestBook} />
