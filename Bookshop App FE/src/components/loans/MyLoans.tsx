@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Alert, Button, Chip, CircularProgress, Paper, Snackbar, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, CircularProgress, Paper, Snackbar, Stack, Typography } from "@mui/material";
 import { loansApi } from "../../api/clients/loansApi";
 import { requestsApi } from "../../api/clients/requestsApi";
 import type { LoanModel } from "../../api/models/LoanModel";
@@ -35,12 +35,27 @@ function Row({ title, details, chip }: { title: string; details: ReactNode; chip
 	);
 }
 
-const listSx = { maxWidth: 720, mx: "auto", p: 0, listStyle: "none" };
+function StatusSection({ title, empty, children }: { title: string; empty: string; children: ReactNode[] }) {
+	return (
+		<Box component="section" sx={{ maxWidth: 720, mx: "auto", mb: 6 }}>
+			<Typography variant="h5" component="h2" sx={{ mb: 2 }}>
+				{title} ({children.length})
+			</Typography>
+			{children.length === 0 ? (
+				<Typography color="text.secondary">{empty}</Typography>
+			) : (
+				<Stack component="ul" spacing={2} sx={{ m: 0, p: 0, listStyle: "none" }}>
+					{children}
+				</Stack>
+			)}
+		</Box>
+	);
+}
 
 export default function MyLoans() {
 	const [loans, setLoans] = useState<LoanModel[]>([]);
-	// A borrow only becomes a loan once an admin approves it, so show the waiting ones too.
-	const [pending, setPending] = useState<RequestModel[]>([]);
+	// A borrow only becomes a loan once an admin approves it, so show the waiting and declined ones too.
+	const [requests, setRequests] = useState<RequestModel[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [returningId, setReturningId] = useState<number | null>(null);
@@ -50,9 +65,14 @@ export default function MyLoans() {
 		setReturningId(loan.id);
 		loansApi
 			.return(loan.id)
-			.then(() => {
-				setLoans((current) => current.filter((l) => l.id !== loan.id));
-				setFeedback({ ok: true, text: `"${loan.bookTitle}" returned.` });
+			.then((updated) => {
+				setLoans((current) => current.map((l) => (l.id === loan.id ? updated : l)));
+				setFeedback({
+					ok: true,
+					text: updated.returnedAt
+						? `"${loan.bookTitle}" returned.`
+						: `Return request sent for "${loan.bookTitle}".`,
+				});
 			})
 			.catch((e: Error) => setFeedback({ ok: false, text: e.message }))
 			.finally(() => setReturningId(null));
@@ -60,11 +80,11 @@ export default function MyLoans() {
 
 	useEffect(() => {
 		let live = true;
-		Promise.all([loansApi.mine("active"), requestsApi.mine("Borrow", "Pending")])
-			.then(([activeLoans, pendingBorrows]) => {
+		Promise.all([loansApi.mine(), requestsApi.mine("Borrow")])
+			.then(([myLoans, borrowRequests]) => {
 				if (!live) return;
-				setLoans(activeLoans);
-				setPending(pendingBorrows);
+				setLoans(myLoans);
+				setRequests(borrowRequests);
 			})
 			.catch((e: Error) => live && setError(e.message))
 			.finally(() => live && setLoading(false));
@@ -73,7 +93,15 @@ export default function MyLoans() {
 		};
 	}, []);
 
-	const sortedLoans = [...loans].sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+	const pending = requests.filter((r) => r.status === "Pending");
+	const declined = requests.filter((r) => r.status === "Rejected");
+	const unreturned = loans.filter((l) => !l.returnedAt).sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+	const awaitingReturn = unreturned.filter((l) => l.returnStatus === "Pending");
+	// A declined return stays here, so the customer can ask again.
+	const active = unreturned.filter((l) => l.returnStatus !== "Pending");
+	const returned = loans
+		.filter((l) => l.returnedAt)
+		.sort((a, b) => b.returnedAt!.localeCompare(a.returnedAt!));
 
 	return (
 		<main>
@@ -85,60 +113,99 @@ export default function MyLoans() {
 					<Alert severity="error">{error}</Alert>
 				) : (
 					<>
-						{sortedLoans.length === 0 ? (
-							<Typography color="text.secondary" align="center">
-								You have no borrowed books.
-							</Typography>
-						) : (
-							<Stack component="ul" spacing={2} sx={listSx}>
-								{sortedLoans.map((loan) => {
-									const due = new Date(loan.dueAt);
-									return (
-										<Row
-											key={loan.id}
-											title={loan.bookTitle}
-											details={
-												<>
-													Borrowed {formatDate(loan.borrowedAt)} · Due {dateFormatter.format(due)}
-													{loan.extendedAt && " (extended)"}
-												</>
-											}
-											chip={
-												<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-													<Chip label={dueLabel(due, loan.isOverdue)} color={chipColor(loan, due)} />
-													<Button
-														variant="outlined"
-														size="small"
-														disabled={returningId === loan.id}
-														onClick={() => returnBook(loan)}
-													>
-														Return
-													</Button>
-												</Stack>
-											}
-										/>
-									);
-								})}
-							</Stack>
-						)}
+						<StatusSection title="Borrow requests awaiting approval" empty="No borrow requests are waiting for an admin.">
+							{pending.map((request) => (
+								<Row
+									key={request.id}
+									title={request.bookTitle}
+									details={<>Requested {formatDate(request.requestedAt)}</>}
+									chip={<Chip label="Pending" variant="outlined" />}
+								/>
+							))}
+						</StatusSection>
 
-						{pending.length > 0 && (
-							<>
-								<Typography variant="h5" component="h2" align="center" sx={{ mt: 8, mb: 3 }}>
-									Waiting for approval
-								</Typography>
-								<Stack component="ul" spacing={2} sx={listSx}>
-									{pending.map((request) => (
-										<Row
-											key={request.id}
-											title={request.bookTitle}
-											details={<>Requested {formatDate(request.requestedAt)}</>}
-											chip={<Chip label="Pending" variant="outlined" />}
-										/>
-									))}
-								</Stack>
-							</>
-						)}
+						<StatusSection title="Currently borrowed" empty="You have no borrowed books.">
+							{active.map((loan) => {
+								const due = new Date(loan.dueAt);
+								return (
+									<Row
+										key={loan.id}
+										title={loan.bookTitle}
+										details={
+											<>
+												Borrowed {formatDate(loan.borrowedAt)} · Due {dateFormatter.format(due)}
+												{loan.extendedAt && " (extended)"}
+												{loan.returnStatus === "Rejected" && (
+													<Typography component="span" variant="body2" color="error" sx={{ display: "block" }}>
+														Return request declined
+													</Typography>
+												)}
+											</>
+										}
+										chip={
+											<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+												<Chip label={dueLabel(due, loan.isOverdue)} color={chipColor(loan, due)} />
+												<Button
+													variant="outlined"
+													size="small"
+													disabled={returningId === loan.id}
+													onClick={() => returnBook(loan)}
+												>
+													Return
+												</Button>
+											</Stack>
+										}
+									/>
+								);
+							})}
+						</StatusSection>
+
+						<StatusSection title="Returns awaiting approval" empty="No returns are waiting for an admin.">
+							{awaitingReturn.map((loan) => (
+								<Row
+									key={loan.id}
+									title={loan.bookTitle}
+									details={
+										<>
+											{loan.returnRequestedAt && <>Return requested {formatDate(loan.returnRequestedAt)} · </>}
+											Due {formatDate(loan.dueAt)}
+										</>
+									}
+									chip={<Chip label="Pending" variant="outlined" />}
+								/>
+							))}
+						</StatusSection>
+
+						<StatusSection title="Returned" empty="You haven't returned any books yet.">
+							{returned.map((loan) => (
+								<Row
+									key={loan.id}
+									title={loan.bookTitle}
+									details={
+										<>
+											Borrowed {formatDate(loan.borrowedAt)} · Returned {formatDate(loan.returnedAt!)}
+										</>
+									}
+									chip={<Chip label="Returned" color="success" variant="outlined" />}
+								/>
+							))}
+						</StatusSection>
+
+						<StatusSection title="Declined borrow requests" empty="None of your borrow requests were declined.">
+							{declined.map((request) => (
+								<Row
+									key={request.id}
+									title={request.bookTitle}
+									details={
+										<>
+											Requested {formatDate(request.requestedAt)}
+											{request.decidedAt && <> · Declined {formatDate(request.decidedAt)}</>}
+										</>
+									}
+									chip={<Chip label="Declined" color="error" variant="outlined" />}
+								/>
+							))}
+						</StatusSection>
 					</>
 				)}
 			</PageSection>

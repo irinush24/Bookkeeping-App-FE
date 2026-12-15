@@ -6,7 +6,7 @@ import Logo from "../layout/Logo";
 const links = [
 	{ label: "Home", to: "/" },
 	{ label: "Books", to: "/books" },
-	{ label: "My Books", to: "/my-books" },
+	{ label: "My Loans", to: "/my-books" },
 ];
 
 export default function Navbar() {
