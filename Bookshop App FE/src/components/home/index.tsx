@@ -6,7 +6,6 @@ import BookGrid from "../books/BookGrid";
 import HeroCarousel from "./HeroCarousel";
 import BookSpotlight from "./BookSpotlight";
 import QuoteOfTheDay from "./QuoteOfTheDay";
-import AllBooks from "./AllBooks";
 
 // Book of the day changes once a day (per page load), so everyone sees the same pick.
 const DAY_INDEX = Math.floor(Date.now() / 86_400_000);
@@ -25,7 +24,6 @@ export default function Home() {
 				<BookGrid books={books.slice(0, 4)} loading={loading} error={error} onRequest={requestBook} />
 			</PageSection>
 			{bookOfTheDay && <BookSpotlight title="Book Of The Day" book={bookOfTheDay} onRequest={requestBook} />}
-			<AllBooks onRequest={requestBook} />
 			<QuoteOfTheDay />
 			{snackbar}
 		</main>

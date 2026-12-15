@@ -1,11 +1,12 @@
 import { AppBar, Button, Container, Stack, Toolbar } from "@mui/material";
+import { Link } from "react-router";
 import AccountButton from "./AccountButton";
 import Logo from "../layout/Logo";
 
 const links = [
-	{ label: "Home", href: "#" },
-	{ label: "New Arrivals", href: "#featured" },
-	{ label: "Books", href: "#books" },
+	{ label: "Home", to: "/" },
+	{ label: "Books", to: "/books" },
+	{ label: "My Loans", to: "/my-books" },
 ];
 
 export default function Navbar() {
@@ -16,7 +17,7 @@ export default function Navbar() {
 					<Logo />
 					<Stack component="nav" direction="row" sx={{ flexGrow: 1, justifyContent: "center" }}>
 						{links.map((link) => (
-							<Button key={link.href} href={link.href} size="small" sx={{ color: "text.primary", display: { xs: "none", md: "inline-flex" } }}>
+							<Button key={link.to} component={Link} to={link.to} size="small" sx={{ color: "text.primary", display: { xs: "none", md: "inline-flex" } }}>
 								{link.label}
 							</Button>
 						))}
