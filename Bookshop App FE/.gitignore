@@ -24,3 +24,6 @@ dist-ssr
 *.sln
 *.sw?
 .idea/*
+
+# Firebase CLI cache
+.firebase/
