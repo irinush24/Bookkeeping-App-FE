@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-	baseURL: "https://localhost:7105/api",
+	// Locally the API runs on its own port (see .env.development). When hosted, Firebase Hosting
+	// forwards /api/** on the app's own address to Cloud Run, so a relative path is enough.
+	baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
 	// The BE signs users in with an HttpOnly cookie and rejects unsafe requests without X-Requested-With.
 	withCredentials: true,
 	headers: {
